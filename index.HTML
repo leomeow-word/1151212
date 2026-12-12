@@ -1,1 +1,559 @@
 
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>微型需求雷達｜社群痛點蒐集與分類</title>
+<style>
+:root{
+  --bg:#f6f5f2; --card:#ffffff; --ink:#1d1d1f; --sub:#6b6b70; --line:#e4e2dc;
+  --accent:#d9480f; --accent-soft:#fff1e8; --ok:#2b8a3e; --warn:#e67700;
+  --c-food:#e8590c; --c-cloth:#c2255c; --c-live:#5c7cfa; --c-move:#1098ad;
+  --c-edu:#7048e8; --c-fun:#2f9e44; --c-work:#495057; --c-other:#adb5bd;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;font-size:15px}
+header{background:var(--ink);color:#fff;padding:18px 20px 0}
+header h1{margin:0;font-size:20px;letter-spacing:.5px}
+header h1 span{color:#ff8a4c}
+header p{margin:4px 0 14px;color:#c9c9cf;font-size:13px}
+nav{display:flex;gap:4px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+nav button{flex:0 0 auto;background:none;border:none;color:#c9c9cf;padding:10px 14px;font-size:14px;cursor:pointer;border-radius:10px 10px 0 0;font-family:inherit}
+nav button.active{background:var(--bg);color:var(--ink);font-weight:600}
+main{max-width:1180px;margin:0 auto;padding:18px 14px 60px}
+.page{display:none}.page.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.card h2{font-size:16px;margin:0 0 12px}
+.card h3{font-size:14px;margin:14px 0 8px;color:var(--sub)}
+.notice{background:var(--accent-soft);border:1px solid #ffd8c2;border-radius:var(--radius);padding:12px 14px;font-size:13px;margin-bottom:14px}
+.notice b{color:var(--accent)}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+@media(min-width:760px){.kpis{grid-template-columns:repeat(5,1fr)}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.kpi .n{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:12px;color:var(--sub)}
+.grid2{display:grid;gap:14px}
+@media(min-width:860px){.grid2{grid-template-columns:1fr 1fr}}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:86px 1fr 64px;align-items:center;gap:8px;font-size:13px}
+.bar .track{background:#f0eee9;border-radius:6px;height:18px;overflow:hidden}
+.bar .fill{height:100%;border-radius:6px}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--sub)}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;background:#f0eee9;color:#444;margin:1px 2px 1px 0;white-space:nowrap}
+.cat{color:#fff;font-weight:600}
+.count{display:inline-flex;align-items:center;justify-content:center;min-width:34px;padding:2px 8px;border-radius:999px;background:var(--accent);color:#fff;font-weight:700;font-size:13px}
+.count.one{background:#ced4da;color:#333}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input,select,textarea{font-family:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink)}
+textarea{width:100%;min-height:120px;resize:vertical}
+input[type=search]{flex:1 1 200px}
+button.btn{font-family:inherit;font-size:14px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;cursor:pointer}
+button.btn:hover{border-color:#bbb}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.primary:hover{filter:brightness(1.05)}
+button.danger{color:#c92a2a}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;user-select:none;font-family:inherit}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.issue{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:#fff;overflow:hidden}
+.issue-head{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:12px 14px;cursor:pointer;align-items:start}
+.issue-head:hover{background:#fcfbf9}
+.issue-title{font-weight:600;font-size:14.5px}
+.issue-meta{margin-top:4px;font-size:12px;color:var(--sub)}
+.issue-body{display:none;border-top:1px dashed var(--line);padding:10px 14px;background:#fcfbf9}
+.issue.open .issue-body{display:block}
+.occ{padding:8px 0;border-bottom:1px solid #eeece6;font-size:13.5px}
+.occ:last-child{border-bottom:none}
+.occ .src{font-size:12px;color:var(--sub);margin-bottom:2px}
+.occ a{color:var(--accent)}
+mark{background:#ffe066;padding:0 2px;border-radius:3px}
+.row-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--sub);font-weight:600;white-space:nowrap}
+.linklist a{display:inline-block;margin:3px 6px 3px 0;padding:4px 10px;border-radius:8px;background:#f0eee9;color:var(--ink);text-decoration:none;font-size:13px}
+.linklist a:hover{background:var(--accent);color:#fff}
+.plat-block{margin-bottom:14px}
+.plat-block h4{margin:0 0 6px;font-size:14px}
+.plat-block .how{font-size:12px;color:var(--sub);margin-bottom:6px}
+.form-grid{display:grid;gap:10px}
+@media(min-width:760px){.form-grid{grid-template-columns:160px 1fr 1fr 150px}}
+.muted{color:var(--sub);font-size:13px}
+.empty{padding:30px;text-align:center;color:var(--sub)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.show{opacity:1}
+.catdict{display:grid;gap:10px}
+@media(min-width:760px){.catdict{grid-template-columns:1fr 1fr}}
+.catdict label{font-size:13px;font-weight:600;display:block;margin-bottom:4px}
+.catdict textarea{min-height:70px;font-size:13px}
+.flex{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sep{height:1px;background:var(--line);margin:14px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>微型需求<span>雷達</span></h1>
+  <p>從社群抱怨裡找出可以用軟體解決的小問題：蒐集 → 關鍵字比對 → 食衣住行育樂分類 → 相似問題合併統計</p>
+  <nav id="nav">
+    <button data-page="dash" class="active">📊 儀表板</button>
+    <button data-page="issues">🧩 痛點清單</button>
+    <button data-page="search">🔎 搜尋產生器</button>
+    <button data-page="import">📥 匯入／新增</button>
+    <button data-page="settings">⚙️ 設定</button>
+  </nav>
+</header>
+
+<main>
+  <!-- 儀表板 -->
+  <section class="page active" id="page-dash">
+    <div class="notice" id="sampleNotice">目前顯示的是<b>範例資料</b>（內容為示意，非真實貼文）。到「匯入／新增」放入你撈到的資料，或到「設定」清空範例。</div>
+    <div class="kpis" id="kpis"></div>
+    <div class="grid2">
+      <div class="card"><h2>分類分布（提及次數／不重複問題）</h2><div class="bars" id="catBars"></div></div>
+      <div class="card"><h2>平台來源</h2><div class="bars" id="platBars"></div></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h2>重複最多的痛點 Top 10</h2><div id="topIssues"></div></div>
+      <div class="card"><h2>觸發關鍵字排行</h2><div class="bars" id="kwBars"></div></div>
+    </div>
+  </section>
+
+  <!-- 痛點清單 -->
+  <section class="page" id="page-issues">
+    <div class="card">
+      <div class="filters">
+        <input type="search" id="fText" placeholder="搜尋問題內容…">
+        <select id="fPlat"><option value="">全部平台</option></select>
+        <select id="fKw"><option value="">全部關鍵字</option></select>
+        <select id="fRegion"><option value="">台灣＋海外</option><option value="台灣">只看台灣</option><option value="海外">只看海外</option></select>
+        <select id="fMin"><option value="1">重複 ≥ 1</option><option value="2">重複 ≥ 2</option><option value="3">重複 ≥ 3</option><option value="5">重複 ≥ 5</option></select>
+        <select id="fSort"><option value="count">依重複次數</option><option value="recent">依最近出現</option><option value="plat">依跨平台數</option></select>
+      </div>
+      <div class="chips" id="fCats" style="margin-top:10px"></div>
+      <div class="flex" style="margin-top:10px;justify-content:space-between">
+        <span class="muted" id="issueStat"></span>
+        <span class="flex"><button class="btn" id="expAll">全部展開</button><button class="btn" id="csvIssues">匯出問題統計 CSV</button></span>
+      </div>
+    </div>
+    <div id="issueList"></div>
+  </section>
+
+  <!-- 搜尋產生器 -->
+  <section class="page" id="page-search">
+    <div class="notice">純前端網頁<b>無法直接爬取</b> FB、IG、Threads、X 等平台（需要登入，且瀏覽器有跨網域限制）。這裡會依「關鍵字 × 平台」產生搜尋連結，點開後把看到的貼文整理進「匯入／新增」。之後若要全自動撈取，需要另外接後端爬蟲或官方 API。</div>
+    <div class="card">
+      <h2>1. 選關鍵字</h2>
+      <div class="chips" id="sKw"></div>
+      <div class="flex" style="margin-top:8px"><button class="btn" id="sKwAll">全選</button><button class="btn" id="sKwNone">全不選</button></div>
+      <h3>附加主題詞（選填，例如：公車、租屋、記帳）</h3>
+      <input id="sExtra" placeholder="留空 = 只搜痛點關鍵字" style="width:100%">
+      <h2 style="margin-top:16px">2. 選平台</h2>
+      <div class="chips" id="sPlat"></div>
+      <h3>時間範圍（Google 類搜尋適用）</h3>
+      <select id="sTime"><option value="">不限</option><option value="w">過去一週</option><option value="m" selected>過去一個月</option><option value="y">過去一年</option></select>
+      <div class="flex" style="margin-top:14px"><button class="btn primary" id="sGen">產生搜尋連結</button><button class="btn" id="sCopy">複製全部連結</button></div>
+    </div>
+    <div class="card"><h2>搜尋連結</h2><div id="sOut" class="muted">按「產生搜尋連結」</div></div>
+  </section>
+
+  <!-- 匯入 -->
+  <section class="page" id="page-import">
+    <div class="card">
+      <h2>手動新增一筆</h2>
+      <div class="form-grid">
+        <select id="mPlat"></select>
+        <input id="mUrl" placeholder="來源網址（選填）">
+        <input id="mAuthor" placeholder="作者／看板（選填）">
+        <input id="mDate" type="date">
+      </div>
+      <textarea id="mText" placeholder="貼上貼文或留言內容…" style="margin-top:10px;min-height:90px"></textarea>
+      <div class="flex" style="margin-top:8px"><button class="btn primary" id="mAdd">新增</button><span class="muted" id="mHint"></span></div>
+    </div>
+    <div class="card">
+      <h2>批次匯入（CSV／JSON）</h2>
+      <p class="muted">CSV 欄位：<code>platform,content,url,date,author</code>（也可用中文：平台,內容,連結,日期,作者）。JSON：物件陣列，欄位相同。爬蟲或 Google Sheet 匯出的資料都可以貼進來。</p>
+      <input type="file" id="iFile" accept=".csv,.json,.txt">
+      <textarea id="iText" placeholder="或直接貼上 CSV / JSON 內容" style="margin-top:10px"></textarea>
+      <div class="flex" style="margin-top:8px">
+        <label class="muted"><input type="checkbox" id="iOnlyKw" checked> 只保留含痛點關鍵字的內容</label>
+        <label class="muted"><input type="checkbox" id="iReplace"> 取代現有資料（不勾 = 附加）</label>
+      </div>
+      <div class="flex" style="margin-top:10px"><button class="btn primary" id="iRun">匯入</button><button class="btn" id="iTpl">下載 CSV 範本</button></div>
+      <p class="muted" id="iResult"></p>
+    </div>
+    <div class="card">
+      <h2>原始資料（<span id="rawCount">0</span> 筆）</h2>
+      <div style="overflow-x:auto"><table><thead><tr><th>平台</th><th>內容</th><th>分類</th><th>日期</th><th></th></tr></thead><tbody id="rawBody"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- 設定 -->
+  <section class="page" id="page-settings">
+    <div class="card">
+      <h2>痛點關鍵字</h2>
+      <p class="muted">一行一個或用逗號分隔。資料內容含任一關鍵字才算痛點。</p>
+      <textarea id="setKw"></textarea>
+    </div>
+    <div class="card">
+      <h2>分類字典（食衣住行育樂…）</h2>
+      <p class="muted">內容命中越多詞就歸到該類，都沒命中歸「其他」。逗號分隔。</p>
+      <div class="catdict" id="setCats"></div>
+    </div>
+    <div class="card">
+      <h2>重複問題判定</h2>
+      <div class="flex"><span>相似度門檻</span><input type="range" id="setTh" min="0.15" max="0.8" step="0.05" style="flex:1 1 200px"><b id="setThV"></b></div>
+      <p class="muted">數值越低合併越積極（容易把不同問題算成同一個），越高越嚴格。建議 0.25～0.40。</p>
+      <label class="muted"><input type="checkbox" id="setSameCat"> 只合併同一分類的問題</label>
+    </div>
+    <div class="card">
+      <div class="flex">
+        <button class="btn primary" id="setSave">儲存設定並重新分析</button>
+        <button class="btn" id="expJson">匯出全部資料 JSON</button>
+        <button class="btn" id="loadSample">載入範例資料</button>
+        <button class="btn" id="resetDict">字典恢復預設</button>
+        <button class="btn danger" id="clearAll">清空所有資料</button>
+      </div>
+      <p class="muted">資料只存在這台電腦這個瀏覽器（localStorage），換裝置或清除瀏覽紀錄就會不見，重要資料記得匯出。</p>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ========= 預設設定 ========= */
+const DEFAULT_KEYWORDS = ["好麻煩","好想有人開發","好困擾","很難用","不方便","不好用","找不到","好浪費時間","不好操作","一直出錯","希望改善",
+  "有沒有人做","有沒有app","求推薦","為什麼沒有","太複雜","每次都要","超煩","好煩","閃退","卡住","浪費時間","很麻煩","難用","手動","有沒有工具"];
+
+const CATS = [
+  {id:"食",color:"var(--c-food)"},{id:"衣",color:"var(--c-cloth)"},{id:"住",color:"var(--c-live)"},
+  {id:"行",color:"var(--c-move)"},{id:"育",color:"var(--c-edu)"},{id:"樂",color:"var(--c-fun)"},
+  {id:"工作行政",color:"var(--c-work)"},{id:"其他",color:"var(--c-other)"}
+];
+const DEFAULT_DICT = {
+  "食":"比價,外送,餐廳,訂位,食譜,便當,飲料,菜單,點餐,foodpanda,ubereats,超市,買菜,冰箱,料理,營養,吃什麼,咖啡,宵夜,早餐,午餐,晚餐,團購,食材,過期",
+  "衣":"衣服,穿搭,尺寸,退貨,鞋,洗衣,衣櫃,換季,褲子,包包,試穿,網購衣,洗衣機,送洗,制服,尺碼",
+  "住":"租屋,房東,房租,搬家,室友,裝潢,家具,水電,管理費,社區,打掃,收納,家電,垃圾車,倒垃圾,冷氣,漏水,看房,押金,電費,591",
+  "行":"公車,捷運,停車,機車,開車,導航,高鐵,火車,台鐵,塞車,加油,充電,ubike,計程車,叫車,路線,班次,轉乘,到站,站牌,客運,車位",
+  "育":"學校,上課,作業,考試,補習,小孩,育兒,學習,英文,課程,老師,報名,托嬰,幼兒園,公幼,候補,讀書,筆記,聯絡簿,家長,學費,單字",
+  "樂":"遊戲,旅遊,訂房,電影,追劇,演唱會,搶票,景點,露營,健身,運動,行程,音樂,ktv,揪團,門票,健身房,游泳,桌遊,旅行",
+  "工作行政":"報帳,發票,記帳,排班,請假,會議,excel,報表,客戶,打卡,薪水,分攤,繳費,帳單,銀行,政府,申請,填表,公文,報價,對帳,分帳,預約,掛號,保險",
+  "其他":""
+};
+const PLATFORMS = [
+  {id:"Facebook",region:"台灣",how:"透過 Google 搜尋公開貼文／社團",url:(q,t)=>gg(`site:facebook.com ${q}`,t)},
+  {id:"Instagram",region:"台灣",how:"透過 Google 搜尋公開貼文",url:(q,t)=>gg(`site:instagram.com ${q}`,t)},
+  {id:"Threads",region:"台灣",how:"Threads 站內搜尋（需登入）",url:(q)=>`https://www.threads.net/search?q=${enc(q)}&serp_type=default`},
+  {id:"X",region:"台灣",how:"X 最新推文搜尋（需登入）",url:(q)=>`https://x.com/search?q=${enc(q+" lang:zh")}&f=live`},
+  {id:"PTT",region:"台灣",how:"透過 Google 搜尋 ptt.cc",url:(q,t)=>gg(`site:ptt.cc ${q}`,t)},
+  {id:"Dcard",region:"台灣",how:"Dcard 站內搜尋",url:(q)=>`https://www.dcard.tw/search?query=${enc(q)}`},
+  {id:"部落格",region:"台灣",how:"痞客邦、Medium、Blogger、方格子",url:(q,t)=>gg(`(site:pixnet.net OR site:medium.com OR site:blogspot.com OR site:vocus.cc) ${q}`,t)},
+  {id:"Mobile01",region:"台灣",how:"透過 Google 搜尋 mobile01",url:(q,t)=>gg(`site:mobile01.com ${q}`,t)},
+  {id:"巴哈姆特",region:"台灣",how:"透過 Google 搜尋巴哈姆特",url:(q,t)=>gg(`site:gamer.com.tw ${q}`,t)},
+  {id:"Google Play",region:"台灣",how:"App 評論（Google 搜尋）",url:(q,t)=>gg(`site:play.google.com ${q}`,t)},
+  {id:"App Store",region:"台灣",how:"App 評論（Google 搜尋）",url:(q,t)=>gg(`site:apps.apple.com/tw ${q}`,t)},
+  {id:"YouTube",region:"台灣",how:"YouTube 影片搜尋（留言需點進影片）",url:(q)=>`https://www.youtube.com/results?search_query=${enc(q)}`},
+  {id:"Reddit",region:"海外",how:"海外參考（中文較少）",url:(q)=>`https://www.reddit.com/search/?q=${enc(q)}&sort=new`},
+  {id:"其他",region:"台灣",how:"",url:null}
+];
+function enc(s){return encodeURIComponent(s)}
+function gg(q,t){return `https://www.google.com/search?q=${enc(q)}${t?`&tbs=qdr:${t}`:""}&hl=zh-TW`}
+
+/* ========= 範例資料（示意用，非真實貼文） ========= */
+const SAMPLE_RAW = [
+ ["Threads","公車App顯示還有3分鐘到站，等了15分鐘才來，到站時間根本不準，好浪費時間","2026-12-10"],
+ ["PTT","每次等公車都被到站時間騙，顯示即將進站結果還要十分鐘，真的很不方便","2026-12-08"],
+ ["Dcard","有沒有人覺得公車到站時間超不準？好想有人開發準一點的到站預測","2026-12-05"],
+ ["Facebook","台中公車到站時間不準好困擾，下雨天在站牌乾等","2026-11-29"],
+ ["Threads","從台中搭客運去埔里，要查好幾個網站才知道班次跟轉乘，好麻煩","2026-12-02"],
+ ["Dcard","客運班次跟市區公車轉乘資訊分散在不同地方，找不到一個整合的","2026-11-20"],
+ ["591討論區","看房每間都要自己打電話跟房東約時間，一天約五間好麻煩","2026-12-09"],
+ ["PTT","租屋看房一直要聯絡房東喬時間，好浪費時間，希望有統一預約看房的系統","2026-12-01"],
+ ["Threads","找租屋每個房東都要私訊問能不能看房，回覆超慢，好困擾","2026-11-25"],
+ ["Facebook","外送平台價格每家都不一樣，要開三個App比價好麻煩","2026-12-11"],
+ ["Dcard","同一家店在foodpanda跟ubereats價差很大，每次都要手動比價，好想有人開發比價工具","2026-12-06"],
+ ["Threads","點外送要切換好幾個App比外送費跟優惠，不好操作又浪費時間","2026-11-30"],
+ ["Instagram","網購衣服尺寸每家標示都不同，買了又要退貨好麻煩","2026-12-07"],
+ ["Dcard","網購褲子尺寸表看不懂，每次都買錯尺寸，希望改善尺寸對照","2026-11-27"],
+ ["PTT","衣服尺碼每個品牌都不一樣，退貨流程很難用","2026-11-18"],
+ ["X","演唱會搶票系統一直出錯，排隊排到一半就卡住","2026-12-03"],
+ ["Threads","搶演唱會門票網站一直出錯，付款頁面卡住好困擾","2026-12-04"],
+ ["Dcard","每次搶票都在跟系統拼運氣，頁面一直出錯，希望改善","2026-11-22"],
+ ["Facebook","公司報帳要自己把發票一張張貼好再拍照輸入Excel，好浪費時間","2026-12-09"],
+ ["PTT","報帳流程超麻煩，發票要手動key進報表，一直出錯","2026-11-28"],
+ ["Threads","每個月對帳報帳都要手動整理發票，好想有人開發自動辨識的工具","2026-11-15"],
+ ["Facebook","幼兒園候補名額要一直打電話問，找不到一個能看即時候補的地方","2026-12-02"],
+ ["Dcard","公幼抽籤候補資訊不透明，每天打電話問好困擾","2026-11-19"],
+ ["Threads","跟男友分帳每次都要算誰付多少，記帳App不好用","2026-12-10"],
+ ["Dcard","情侶記帳app都不能自訂每筆分攤比例，好麻煩","2026-12-01"],
+ ["Mobile01","社區管理費繳費還要現金拿去管理室，很不方便","2026-11-26"],
+ ["PTT","垃圾車時間每天不太一樣，常常追不到，找不到準確的垃圾車位置","2026-12-06"],
+ ["Threads","倒垃圾要配合垃圾車時間好困擾，App顯示的位置很不準","2026-11-23"],
+ ["Google Play","這個停車App找車位很難用，顯示有空位到現場都滿了","2026-12-08"],
+ ["Dcard","市區找停車位好浪費時間，即時空位資訊不準","2026-11-21"],
+ ["App Store","健身房預約課程介面不好操作，每次都要點很多層","2026-12-05"],
+ ["Threads","孩子學校聯絡簿、繳費、通知分散在三個App，好麻煩","2026-11-30"],
+ ["Facebook","診所預約掛號網頁一直出錯，候診進度也查不到","2026-12-07"],
+ ["Dcard","冰箱食材常常忘記放到過期，希望有人開發提醒食材到期的工具","2026-11-24"],
+ ["Reddit","Splitting bills with roommates is such a hassle, every app is too complicated (每次都要手動算)","2026-11-17"],
+ ["PTT","揪團出去玩分攤費用好麻煩，每次都要開Excel算","2026-12-04"]
+];
+const SAMPLE = SAMPLE_RAW.map((r,i)=>({id:"s"+i,platform:r[0]==="591討論區"?"其他":r[0],content:r[1],date:r[2],url:"",author:"",sample:true}));
+
+/* ========= 狀態 ========= */
+const LS_KEY = "micro_need_radar_v1";
+let state = loadState() || {items:SAMPLE.slice(),keywords:DEFAULT_KEYWORDS.slice(),dict:{...DEFAULT_DICT},threshold:0.3,sameCat:true,catOverride:{}};
+let clusters = [];
+const ui = {cats:new Set(),open:new Set()};
+
+function loadState(){try{const s=localStorage.getItem(LS_KEY);return s?JSON.parse(s):null}catch(e){return null}}
+function saveState(){try{localStorage.setItem(LS_KEY,JSON.stringify(state))}catch(e){toast("瀏覽器無法儲存，請記得匯出資料")}}
+
+/* ========= 分析 ========= */
+const STOP = new Set("的了是我你他她它們這那都有在很就也還要會說把被跟和與及或但而又再才只不沒嗎吧啊呢喔耶欸啦".split(""));
+function norm(s){return (s||"").toLowerCase().replace(/[\s\p{P}\p{S}0-9]/gu,"")}
+function matchKeywords(text){const t=(text||"").toLowerCase();return state.keywords.filter(k=>k&&t.includes(k.toLowerCase()))}
+function classify(text){
+  const t=(text||"").toLowerCase();let best="其他",bestScore=0;
+  for(const c of CATS){if(c.id==="其他")continue;
+    const words=(state.dict[c.id]||"").split(/[,，、\n]/).map(w=>w.trim().toLowerCase()).filter(Boolean);
+    let sc=0;for(const w of words){if(t.includes(w))sc+=w.length>=3?2:1}
+    if(sc>bestScore){bestScore=sc;best=c.id}}
+  return best;
+}
+function grams(text){
+  let t=norm(text);
+  for(const k of state.keywords){if(k)t=t.split(norm(k)).join("|")}
+  const chars=[...t];const g=new Set();
+  for(let i=0;i<chars.length-1;i++){const a=chars[i],b=chars[i+1];
+    if(a==="|"||b==="|")continue;if(STOP.has(a)&&STOP.has(b))continue;g.add(a+b)}
+  return g;
+}
+function terms(text){const t=(text||"").toLowerCase();const s=new Set();
+  for(const c of CATS){for(const w of (state.dict[c.id]||"").split(/[,，、\n]/)){const x=w.trim().toLowerCase();if(x&&t.includes(x))s.add(x)}}return s}
+function overlap(a,b){if(!a.size||!b.size)return 0;let n=0;for(const x of a)if(b.has(x))n++;return n/Math.min(a.size,b.size)}
+function sim(x,y){return 0.5*dice(x.g,y.g)+0.5*overlap(x.t,y.t)}
+function dice(a,b){if(!a.size||!b.size)return 0;let n=0;const[s,l]=a.size<b.size?[a,b]:[b,a];for(const x of s)if(l.has(x))n++;return 2*n/(a.size+b.size)}
+
+function analyze(){
+  const items=state.items.map(it=>({...it,kws:matchKeywords(it.content),cat:state.catOverride[it.id]||classify(it.content),g:grams(it.content),t:terms(it.content),
+    region:(PLATFORMS.find(p=>p.id===it.platform)||{}).region||"台灣"}));
+  items.sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+  const cl=[];
+  for(const it of items){
+    let best=null,bestSim=0;
+    for(const c of cl){
+      if(state.sameCat&&c.cat!==it.cat)continue;
+      let sc=0;for(const m of c.items.slice(0,6)){sc=Math.max(sc,sim(it,m))}
+      if(sc>bestSim){bestSim=sc;best=c}
+    }
+    if(best&&bestSim>=state.threshold){best.items.push(it)}
+    else cl.push({items:[it],cat:it.cat});
+  }
+  clusters=cl.map((c,i)=>{
+    const rep=c.items.slice().sort((a,b)=>a.content.length-b.content.length)[0];
+    const plats=[...new Set(c.items.map(x=>x.platform))];
+    const kws=[...new Set(c.items.flatMap(x=>x.kws))];
+    const last=c.items.map(x=>x.date||"").sort().pop();
+    const regions=[...new Set(c.items.map(x=>x.region))];
+    return {key:c.items.map(x=>x.id).sort().join("|"),cat:c.cat,items:c.items,count:c.items.length,title:rep.content,plats,kws,last,regions};
+  });
+  return items;
+}
+
+/* ========= 畫面 ========= */
+const $=s=>document.querySelector(s);
+const esc=s=>(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const catColor=id=>(CATS.find(c=>c.id===id)||CATS[7]).color;
+function hl(text,kws){let h=esc(text);for(const k of kws){if(!k)continue;h=h.split(esc(k)).join(`<mark>${esc(k)}</mark>`)}return h}
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),1800)}
+
+let analyzed=[];
+function renderAll(){
+  analyzed=analyze();
+  $("#sampleNotice").style.display=state.items.some(i=>i.sample)?"block":"none";
+  renderDash();renderFilters();renderIssues();renderRaw();
+}
+
+function barRows(rows,max,fmt){
+  if(!rows.length)return `<div class="empty">尚無資料</div>`;
+  return rows.map(r=>`<div class="bar"><span>${esc(r.label)}</span><div class="track"><div class="fill" style="width:${max?Math.max(2,r.v/max*100):0}%;background:${r.color||"var(--accent)"}"></div></div><span class="v">${fmt?fmt(r):r.v}</span></div>`).join("");
+}
+function renderDash(){
+  const total=analyzed.length,uniq=clusters.length,rep=clusters.filter(c=>c.count>=2).length;
+  const top=clusters.reduce((m,c)=>Math.max(m,c.count),0);
+  const plats=new Set(analyzed.map(i=>i.platform)).size;
+  $("#kpis").innerHTML=[["蒐集筆數",total],["不重複問題",uniq],["重複出現的問題",rep],["最高重複次數",top],["資料平台數",plats]]
+    .map(([l,n])=>`<div class="kpi"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+  const catRows=CATS.map(c=>({label:c.id,color:c.color,v:analyzed.filter(i=>i.cat===c.id).length,u:clusters.filter(x=>x.cat===c.id).length})).filter(r=>r.v);
+  $("#catBars").innerHTML=barRows(catRows,Math.max(0,...catRows.map(r=>r.v)),r=>`${r.v}／${r.u}`);
+  const pm={};analyzed.forEach(i=>pm[i.platform]=(pm[i.platform]||0)+1);
+  const pr=Object.entries(pm).map(([k,v])=>({label:k,v,color:"#495057"})).sort((a,b)=>b.v-a.v);
+  $("#platBars").innerHTML=barRows(pr,pr[0]?.v);
+  const km={};analyzed.forEach(i=>i.kws.forEach(k=>km[k]=(km[k]||0)+1));
+  const kr=Object.entries(km).map(([k,v])=>({label:k,v})).sort((a,b)=>b.v-a.v).slice(0,10);
+  $("#kwBars").innerHTML=barRows(kr,kr[0]?.v);
+  const t10=clusters.slice().sort((a,b)=>b.count-a.count||b.last.localeCompare(a.last)).slice(0,10);
+  $("#topIssues").innerHTML=t10.length?`<table><thead><tr><th>次數</th><th>分類</th><th>問題</th></tr></thead><tbody>${t10.map(c=>`<tr><td><span class="count ${c.count<2?"one":""}">${c.count}</span></td><td><span class="tag cat" style="background:${catColor(c.cat)}">${c.cat}</span></td><td>${esc(c.title.length>60?c.title.slice(0,60)+"…":c.title)}<div class="muted">${c.plats.join("、")}</div></td></tr>`).join("")}</tbody></table>`:`<div class="empty">尚無資料</div>`;
+}
+
+function renderFilters(){
+  const ps=[...new Set(analyzed.map(i=>i.platform))];const cur=$("#fPlat").value;
+  $("#fPlat").innerHTML=`<option value="">全部平台</option>`+ps.map(p=>`<option ${p===cur?"selected":""}>${esc(p)}</option>`).join("");
+  const kc=$("#fKw").value;
+  $("#fKw").innerHTML=`<option value="">全部關鍵字</option>`+state.keywords.map(k=>`<option ${k===kc?"selected":""}>${esc(k)}</option>`).join("");
+  $("#fCats").innerHTML=CATS.map(c=>{const n=clusters.filter(x=>x.cat===c.id).length;
+    return `<button class="chip ${ui.cats.has(c.id)?"on":""}" data-cat="${c.id}" style="${ui.cats.has(c.id)?`background:${c.color};border-color:${c.color}`:""}">${c.id} ${n}</button>`}).join("");
+}
+
+function filteredClusters(){
+  const q=$("#fText").value.trim().toLowerCase(),p=$("#fPlat").value,k=$("#fKw").value,r=$("#fRegion").value,min=+$("#fMin").value,s=$("#fSort").value;
+  let list=clusters.filter(c=>(!ui.cats.size||ui.cats.has(c.cat))&&c.count>=min&&(!p||c.plats.includes(p))&&(!k||c.kws.includes(k))&&(!r||c.regions.includes(r))
+    &&(!q||c.items.some(i=>i.content.toLowerCase().includes(q))));
+  if(s==="count")list.sort((a,b)=>b.count-a.count||b.last.localeCompare(a.last));
+  if(s==="recent")list.sort((a,b)=>b.last.localeCompare(a.last));
+  if(s==="plat")list.sort((a,b)=>b.plats.length-a.plats.length||b.count-a.count);
+  return list;
+}
+function renderIssues(){
+  const list=filteredClusters();
+  $("#issueStat").textContent=`共 ${list.length} 個問題，${list.reduce((s,c)=>s+c.count,0)} 筆提及`;
+  if(!list.length){$("#issueList").innerHTML=`<div class="card empty">沒有符合條件的痛點</div>`;return}
+  $("#issueList").innerHTML=list.map(c=>`
+   <div class="issue ${ui.open.has(c.key)?"open":""}" data-key="${esc(c.key)}">
+    <div class="issue-head">
+      <span class="count ${c.count<2?"one":""}" title="重複次數">${c.count}</span>
+      <div>
+        <div class="issue-title">${hl(c.title,c.kws)}</div>
+        <div class="issue-meta"><span class="tag cat" style="background:${catColor(c.cat)}">${c.cat}</span>
+          ${c.plats.map(p=>`<span class="tag">${esc(p)}</span>`).join("")}
+          ${c.regions.includes("海外")?`<span class="tag" style="background:#e7f5ff">海外</span>`:""}
+          · 最近 ${esc(c.last||"—")} · 跨 ${c.plats.length} 平台</div>
+      </div>
+    </div>
+    <div class="issue-body">
+      ${c.items.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")).map(i=>`
+        <div class="occ"><div class="src">${esc(i.platform)}${i.author?" · "+esc(i.author):""} · ${esc(i.date||"無日期")}${i.sample?" · 範例":""}
+          ${i.url?` · <a href="${esc(i.url)}" target="_blank" rel="noopener">原文 ↗</a>`:""}</div>${hl(i.content,i.kws)}</div>`).join("")}
+      <div class="row-actions">改分類：
+        <select data-recat="${esc(c.key)}">${CATS.map(x=>`<option ${x.id===c.cat?"selected":""}>${x.id}</option>`).join("")}</select>
+        <span class="muted">觸發詞：${c.kws.map(esc).join("、")||"—"}</span>
+      </div>
+    </div>
+   </div>`).join("");
+}
+
+function renderRaw(){
+  $("#rawCount").textContent=analyzed.length;
+  const rows=analyzed.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")).slice(0,300);
+  $("#rawBody").innerHTML=rows.map(i=>`<tr><td>${esc(i.platform)}</td><td>${hl(i.content,i.kws)}</td><td><span class="tag cat" style="background:${catColor(i.cat)}">${i.cat}</span></td><td style="white-space:nowrap">${esc(i.date||"")}</td><td><button class="btn danger" data-del="${esc(i.id)}" style="padding:4px 8px">刪</button></td></tr>`).join("")
+    +(analyzed.length>300?`<tr><td colspan="5" class="muted">只顯示最新 300 筆</td></tr>`:"");
+}
+
+/* ========= 事件 ========= */
+$("#nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  document.querySelectorAll("#nav button").forEach(x=>x.classList.toggle("active",x===b));
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+b.dataset.page));window.scrollTo(0,0)});
+["#fText","#fPlat","#fKw","#fRegion","#fMin","#fSort"].forEach(s=>$(s).addEventListener("input",renderIssues));
+$("#fCats").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(!b)return;const c=b.dataset.cat;ui.cats.has(c)?ui.cats.delete(c):ui.cats.add(c);renderFilters();renderIssues()});
+$("#issueList").addEventListener("click",e=>{const h=e.target.closest(".issue-head");if(!h)return;const card=h.parentElement,k=card.dataset.key;
+  ui.open.has(k)?ui.open.delete(k):ui.open.add(k);card.classList.toggle("open")});
+$("#issueList").addEventListener("change",e=>{const s=e.target.closest("[data-recat]");if(!s)return;
+  s.dataset.recat.split("|").forEach(id=>state.catOverride[id]=s.value);saveState();renderAll();toast("已改為「"+s.value+"」")});
+$("#expAll").addEventListener("click",()=>{const all=filteredClusters();const allOpen=all.every(c=>ui.open.has(c.key));
+  all.forEach(c=>allOpen?ui.open.delete(c.key):ui.open.add(c.key));$("#expAll").textContent=allOpen?"全部展開":"全部收合";renderIssues()});
+$("#rawBody").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(!b)return;
+  state.items=state.items.filter(i=>i.id!==b.dataset.del);saveState();renderAll();toast("已刪除")});
+
+/* 搜尋產生器 */
+const sSel={kw:new Set(state.keywords.slice(0,11)),plat:new Set(PLATFORMS.filter(p=>p.url&&p.region==="台灣").map(p=>p.id))};
+function renderSearchChips(){
+  $("#sKw").innerHTML=state.keywords.map(k=>`<button class="chip ${sSel.kw.has(k)?"on":""}" data-k="${esc(k)}">${esc(k)}</button>`).join("");
+  $("#sPlat").innerHTML=PLATFORMS.filter(p=>p.url).map(p=>`<button class="chip ${sSel.plat.has(p.id)?"on":""}" data-p="${p.id}">${p.id}${p.region==="海外"?"（海外）":""}</button>`).join("");
+}
+$("#sKw").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;const k=b.dataset.k;sSel.kw.has(k)?sSel.kw.delete(k):sSel.kw.add(k);renderSearchChips()});
+$("#sPlat").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;const k=b.dataset.p;sSel.plat.has(k)?sSel.plat.delete(k):sSel.plat.add(k);renderSearchChips()});
+$("#sKwAll").onclick=()=>{state.keywords.forEach(k=>sSel.kw.add(k));renderSearchChips()};
+$("#sKwNone").onclick=()=>{sSel.kw.clear();renderSearchChips()};
+let lastLinks=[];
+$("#sGen").onclick=()=>{
+  const extra=$("#sExtra").value.trim(),t=$("#sTime").value;const kws=[...sSel.kw];
+  if(!kws.length||!sSel.plat.size){$("#sOut").innerHTML="請至少選一個關鍵字和一個平台";return}
+  lastLinks=[];
+  $("#sOut").innerHTML=PLATFORMS.filter(p=>p.url&&sSel.plat.has(p.id)).map(p=>{
+    const links=kws.map(k=>{const q=extra?`"${k}" ${extra}`:`"${k}"`;const u=p.url(q,t);lastLinks.push(`${p.id}\t${k}\t${u}`);return `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(k)}${extra?" + "+esc(extra):""}</a>`}).join("");
+    return `<div class="plat-block"><h4>${p.id}</h4><div class="how">${esc(p.how)}</div><div class="linklist">${links}</div></div>`}).join("");
+  toast(`產生 ${lastLinks.length} 個連結`);
+};
+$("#sCopy").onclick=async()=>{if(!lastLinks.length){toast("請先產生連結");return}
+  try{await navigator.clipboard.writeText("平台\t關鍵字\t網址\n"+lastLinks.join("\n"));toast("已複製，可貼到 Excel")}catch(e){toast("無法存取剪貼簿")}};
+
+/* 匯入 */
+$("#mPlat").innerHTML=PLATFORMS.map(p=>`<option>${p.id}</option>`).join("");
+$("#mDate").value=new Date().toISOString().slice(0,10);
+$("#mText").addEventListener("input",()=>{const t=$("#mText").value;if(!t){$("#mHint").textContent="";return}
+  const k=matchKeywords(t);$("#mHint").textContent=`預判分類：${classify(t)}　觸發詞：${k.join("、")||"（無）"}`});
+$("#mAdd").onclick=()=>{const c=$("#mText").value.trim();if(!c){toast("請輸入內容");return}
+  state.items.push({id:"m"+Date.now(),platform:$("#mPlat").value,content:c,url:$("#mUrl").value.trim(),author:$("#mAuthor").value.trim(),date:$("#mDate").value});
+  saveState();$("#mText").value="";$("#mUrl").value="";$("#mHint").textContent="";renderAll();toast("已新增")};
+$("#iFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$("#iText").value=r.result};r.readAsText(f,"utf-8")});
+
+function parseCSV(text){
+  const rows=[];let row=[],cell="",q=false;text=text.replace(/^﻿/,"");
+  for(let i=0;i<text.length;i++){const ch=text[i];
+    if(q){if(ch==='"'){if(text[i+1]==='"'){cell+='"';i++}else q=false}else cell+=ch}
+    else if(ch==='"')q=true;else if(ch===","){row.push(cell);cell=""}
+    else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&text[i+1]==="\n")i++;row.push(cell);rows.push(row);row=[];cell=""}
+    else cell+=ch}
+  if(cell||row.length){row.push(cell);rows.push(row)}
+  return rows.filter(r=>r.some(c=>c.trim()));
+}
+const FIELD={platform:["platform","平台","來源"],content:["content","內容","text","貼文","留言"],url:["url","連結","網址","link"],date:["date","日期","時間"],author:["author","作者","看板"]};
+function mapRow(o){const out={};for(const[f,al]of Object.entries(FIELD)){for(const a of al){const key=Object.keys(o).find(k=>k.trim().toLowerCase()===a.toLowerCase());if(key&&o[key]!=null){out[f]=String(o[key]).trim();break}}}return out}
+$("#iRun").onclick=()=>{
+  const raw=$("#iText").value.trim();if(!raw){toast("沒有內容");return}
+  let recs=[];
+  try{
+    if(raw.startsWith("[")||raw.startsWith("{")){const j=JSON.parse(raw);recs=(Array.isArray(j)?j:[j]).map(mapRow)}
+    else{const rows=parseCSV(raw);const head=rows.shift();recs=rows.map(r=>{const o={};head.forEach((h,i)=>o[h]=r[i]);return mapRow(o)})}
+  }catch(e){$("#iResult").textContent="解析失敗："+e.message;return}
+  const onlyKw=$("#iOnlyKw").checked,replace=$("#iReplace").checked;
+  const base=replace?[]:state.items.filter(i=>!i.sample||!replace);
+  const seen=new Set(base.map(i=>i.url||norm(i.content)));
+  let add=0,skipKw=0,skipDup=0;
+  recs.forEach((r,n)=>{if(!r.content)return;
+    if(onlyKw&&!matchKeywords(r.content).length){skipKw++;return}
+    const key=r.url||norm(r.content);if(seen.has(key)){skipDup++;return}seen.add(key);
+    base.push({id:"i"+Date.now()+"_"+n,platform:r.platform||"其他",content:r.content,url:r.url||"",author:r.author||"",date:(r.date||"").slice(0,10)});add++});
+  state.items=base;saveState();renderAll();
+  $("#iResult").textContent=`新增 ${add} 筆；略過 ${skipKw} 筆（無痛點關鍵字）、${skipDup} 筆（完全重複的網址或內容）`;
+};
+function download(name,text,type){const b=new Blob([text],{type});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+const csvCell=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+$("#iTpl").onclick=()=>download("痛點匯入範本.csv","﻿platform,content,url,date,author\nDcard,租屋看房一直要聯絡房東好麻煩,https://www.dcard.tw/f/xxx,2026-12-01,\n","text/csv");
+$("#csvIssues").onclick=()=>{const l=filteredClusters();
+  const rows=[["分類","問題摘要","重複次數","跨平台數","平台","觸發關鍵字","地區","最近出現","所有內容"]].concat(l.map(c=>[c.cat,c.title,c.count,c.plats.length,c.plats.join("、"),c.kws.join("、"),c.regions.join("、"),c.last,c.items.map(i=>`[${i.platform}] ${i.content}`).join("\n")]));
+  download("微型需求_問題統計.csv","﻿"+rows.map(r=>r.map(csvCell).join(",")).join("\n"),"text/csv")};
+
+/* 設定 */
+function renderSettings(){
+  $("#setKw").value=state.keywords.join("\n");
+  $("#setCats").innerHTML=CATS.filter(c=>c.id!=="其他").map(c=>`<div><label style="color:${c.color}">${c.id}</label><textarea data-dict="${c.id}">${esc(state.dict[c.id]||"")}</textarea></div>`).join("");
+  $("#setTh").value=state.threshold;$("#setThV").textContent=state.threshold;$("#setSameCat").checked=state.sameCat;
+}
+$("#setTh").addEventListener("input",e=>$("#setThV").textContent=e.target.value);
+$("#setSave").onclick=()=>{
+  state.keywords=[...new Set($("#setKw").value.split(/[\n,，、]/).map(s=>s.trim()).filter(Boolean))];
+  document.querySelectorAll("[data-dict]").forEach(t=>state.dict[t.dataset.dict]=t.value);
+  state.threshold=+$("#setTh").value;state.sameCat=$("#setSameCat").checked;
+  saveState();renderAll();renderSearchChips();toast("已儲存並重新分析")};
+$("#resetDict").onclick=()=>{state.dict={...DEFAULT_DICT};state.keywords=DEFAULT_KEYWORDS.slice();renderSettings();toast("已恢復預設，按儲存套用")};
+$("#loadSample").onclick=()=>{const ids=new Set(state.items.map(i=>i.id));SAMPLE.forEach(s=>{if(!ids.has(s.id))state.items.push({...s})});saveState();renderAll();toast("已載入範例")};
+$("#clearAll").onclick=()=>{if(!confirm("確定清空所有蒐集資料？設定會保留。"))return;state.items=[];state.catOverride={};saveState();renderAll();toast("已清空")};
+$("#expJson").onclick=()=>download("微型需求_全部資料.json",JSON.stringify(state.items,null,2),"application/json");
+
+renderSettings();renderSearchChips();renderAll();
+</script>
+</body>
+</html>
